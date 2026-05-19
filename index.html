@@ -1,0 +1,1225 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Controller Gainax</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #101418;
+      color: #eef3f7;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 32px;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(40, 144, 255, 0.18), transparent 34%),
+        linear-gradient(135deg, #101418 0%, #171d22 55%, #121419 100%);
+    }
+
+    main {
+      width: min(760px, 100%);
+      display: grid;
+      gap: 20px;
+    }
+
+    header {
+      display: grid;
+      gap: 8px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2rem, 8vw, 4.5rem);
+      line-height: 0.95;
+      letter-spacing: 0;
+    }
+
+    p {
+      margin: 0;
+      color: #b6c4cf;
+      font-size: 1rem;
+      line-height: 1.55;
+    }
+
+    .panel {
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      background: rgba(19, 25, 30, 0.86);
+      padding: 20px;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.3);
+    }
+
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .connection-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    button {
+      appearance: none;
+      border: 0;
+      border-radius: 8px;
+      background: #1677b8;
+      color: #f5fbff;
+      cursor: pointer;
+      font: inherit;
+      font-weight: 700;
+      min-height: 44px;
+      padding: 0 16px;
+    }
+
+    .secondary-button {
+      background: rgba(255, 255, 255, 0.1);
+      color: #dbe7ef;
+    }
+
+    .danger-button {
+      background: #a33b4f;
+    }
+
+    button:hover {
+      background: #1f8bd2;
+    }
+
+    .secondary-button:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .danger-button:hover {
+      background: #bf4860;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+
+    .dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #f05f57;
+      box-shadow: 0 0 0 8px rgba(240, 95, 87, 0.12);
+      flex: 0 0 auto;
+    }
+
+    .dot.connected {
+      background: #5ed68d;
+      box-shadow: 0 0 0 8px rgba(94, 214, 141, 0.14);
+    }
+
+    .controllers {
+      display: grid;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .connection-body[hidden] {
+      display: none;
+    }
+
+    .controller {
+      display: grid;
+      gap: 8px;
+      padding: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      background: #192128;
+    }
+
+    .controller strong {
+      font-size: 1rem;
+    }
+
+    .details {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      color: #c5d2dc;
+      font-size: 0.9rem;
+    }
+
+    .chip {
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 5px 9px;
+    }
+
+    code {
+      overflow-wrap: anywhere;
+    }
+
+    .stick-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .stick-card {
+      display: grid;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .stick-card h2 {
+      margin: 0;
+      font-size: 1rem;
+      letter-spacing: 0;
+    }
+
+    .stick-plot {
+      width: 100%;
+      aspect-ratio: 1;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: #11181e;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      color: #c5d2dc;
+      font-size: 0.9rem;
+    }
+
+    .metric {
+      display: grid;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .metric span:first-child {
+      color: #7f929f;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+    }
+
+    .hint {
+      margin-top: 16px;
+      color: #8fa3b1;
+      font-size: 0.9rem;
+    }
+
+    .test-panel {
+      display: grid;
+      gap: 14px;
+      margin-top: 18px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .test-status {
+      display: grid;
+      gap: 6px;
+      color: #c5d2dc;
+    }
+
+    .test-status strong {
+      color: #f5fbff;
+      font-size: 1rem;
+    }
+
+    .progress-track {
+      overflow: hidden;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .progress-bar {
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: #5ed68d;
+      transition: width 160ms ease;
+    }
+
+    .results {
+      display: grid;
+      gap: 10px;
+    }
+
+    .result-card {
+      display: grid;
+      gap: 6px;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: #192128;
+    }
+
+    .result-card.good {
+      border-color: rgba(94, 214, 141, 0.42);
+    }
+
+    .result-card.warn {
+      border-color: rgba(245, 183, 82, 0.5);
+    }
+
+    .result-card.bad {
+      border-color: rgba(240, 95, 87, 0.55);
+    }
+
+    .result-card.speed {
+      border-color: rgba(245, 183, 82, 0.58);
+    }
+
+    .result-card ul {
+      margin: 0;
+      padding-left: 20px;
+      color: #c5d2dc;
+    }
+
+    @media (max-width: 680px) {
+      .stick-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Controller Gainax</h1>
+      <p>Connect a PS5 DualSense by USB or Bluetooth. Chrome or Edge can grant direct controller access from this page.</p>
+    </header>
+
+    <section class="panel" aria-live="polite">
+      <div class="connection-header">
+        <div class="status">
+          <span class="dot" id="statusDot"></span>
+          <span id="statusText">Checking for controllers...</span>
+        </div>
+        <button class="secondary-button" id="connectionMenuButton" type="button">Connection</button>
+      </div>
+      <div class="connection-body" id="connectionBody">
+        <div class="toolbar">
+          <button id="connectHidButton" type="button">Connect PS5 Controller</button>
+          <button class="danger-button" id="disconnectButton" type="button">Disconnect Controller</button>
+        </div>
+        <div class="controllers" id="controllers"></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="status">
+        <span class="dot" id="inputDot"></span>
+        <span id="inputStatusText">Waiting for joystick movement...</span>
+      </div>
+      <div class="stick-grid">
+        <div class="stick-card">
+          <h2>Left Stick</h2>
+          <canvas class="stick-plot" id="leftStickCanvas" width="360" height="360"></canvas>
+          <div class="metrics" id="leftStickMetrics"></div>
+        </div>
+        <div class="stick-card">
+          <h2>Right Stick</h2>
+          <canvas class="stick-plot" id="rightStickCanvas" width="360" height="360"></canvas>
+          <div class="metrics" id="rightStickMetrics"></div>
+        </div>
+      </div>
+      <p class="hint">Rotate each stick around the edge. The live dot and circularity score show range and motion.</p>
+      <div class="test-panel">
+        <div class="toolbar">
+          <button id="startDefectTestButton" type="button">Test For Defects</button>
+          <button class="secondary-button" id="nextDefectStepButton" type="button" disabled>Next Step</button>
+          <button class="secondary-button" id="cancelDefectTestButton" type="button" disabled>Cancel Test</button>
+        </div>
+      <div class="test-status">
+        <strong id="defectTestTitle">Defect test idle</strong>
+          <span id="defectTestText">Start the test, then rotate each stick two circles each direction around the edge.</span>
+          <div class="progress-track">
+            <div class="progress-bar" id="defectTestProgress"></div>
+          </div>
+        </div>
+        <div class="results" id="defectTestResults"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const statusDot = document.querySelector("#statusDot");
+    const statusText = document.querySelector("#statusText");
+    const inputDot = document.querySelector("#inputDot");
+    const inputStatusText = document.querySelector("#inputStatusText");
+    const controllersEl = document.querySelector("#controllers");
+    const connectionBody = document.querySelector("#connectionBody");
+    const connectionMenuButton = document.querySelector("#connectionMenuButton");
+    const connectHidButton = document.querySelector("#connectHidButton");
+    const disconnectButton = document.querySelector("#disconnectButton");
+    const leftStickCanvas = document.querySelector("#leftStickCanvas");
+    const rightStickCanvas = document.querySelector("#rightStickCanvas");
+    const leftStickMetrics = document.querySelector("#leftStickMetrics");
+    const rightStickMetrics = document.querySelector("#rightStickMetrics");
+    const startDefectTestButton = document.querySelector("#startDefectTestButton");
+    const nextDefectStepButton = document.querySelector("#nextDefectStepButton");
+    const cancelDefectTestButton = document.querySelector("#cancelDefectTestButton");
+    const defectTestTitle = document.querySelector("#defectTestTitle");
+    const defectTestText = document.querySelector("#defectTestText");
+    const defectTestProgress = document.querySelector("#defectTestProgress");
+    const defectTestResults = document.querySelector("#defectTestResults");
+    const sonyVendorId = 0x054c;
+    const deadzone = 0.06;
+    const defectSectorCount = 48;
+    const requiredRotationsPerDirection = 2;
+    const requiredRadiansPerDirection = Math.PI * 2 * requiredRotationsPerDirection;
+    const maxDefectTestRadiansPerSecond = 7.2;
+    const speedPenaltyRadians = Math.PI / 2;
+    const maxSpeedPenaltyRadians = Math.PI * 4;
+    let hidDevices = [];
+    let gamepadDevices = [];
+    let connectionMenuOpen = true;
+    let autoCollapsedConnection = false;
+    let latestInputSource = "";
+    let latestHidAxes = null;
+    let lastMovementAt = 0;
+    const defectTest = {
+      phase: "idle",
+      activeStick: null,
+      startedAt: 0,
+      samples: { left: [], right: [] },
+      covered: {
+        left: new Array(defectSectorCount).fill(false),
+        right: new Array(defectSectorCount).fill(false),
+      },
+      rotation: {
+        left: { clockwise: 0, counterClockwise: 0 },
+        right: { clockwise: 0, counterClockwise: 0 },
+      },
+      speedPenalty: {
+        left: { clockwise: 0, counterClockwise: 0 },
+        right: { clockwise: 0, counterClockwise: 0 },
+      },
+      speedWarnings: { left: [], right: [] },
+      lastSpeedWarningAt: 0,
+      results: null,
+    };
+    const sticks = {
+      left: { x: 0, y: 0, maxBySector: new Array(36).fill(0), faultSectors: [], faultPoints: [] },
+      right: { x: 0, y: 0, maxBySector: new Array(36).fill(0), faultSectors: [], faultPoints: [] },
+    };
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, (character) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;",
+      }[character]));
+    }
+
+    function isPs5HidDevice(device) {
+      const productName = (device.productName || "").toLowerCase();
+      return device.vendorId === sonyVendorId && (
+        productName.includes("dualsense") ||
+        productName.includes("wireless controller") ||
+        device.productId === 0x0ce6 ||
+        device.productId === 0x0df2
+      );
+    }
+
+    function hidDeviceMarkup(device) {
+      const ps5 = isPs5HidDevice(device) ? '<span class="chip">PS5 detected</span>' : '<span class="chip">Sony HID device</span>';
+      return `
+        <article class="controller">
+          <strong>${escapeHtml(device.productName || "HID Controller")}</strong>
+          <div class="details">
+            ${ps5}
+            <span class="chip">Chrome HID</span>
+            <span class="chip">Vendor 0x${device.vendorId.toString(16)}</span>
+            <span class="chip">Product 0x${device.productId.toString(16)}</span>
+            <span class="chip">${device.opened ? "Open" : "Permission granted"}</span>
+          </div>
+        </article>
+      `;
+    }
+
+    function isPs5Gamepad(gamepad) {
+      return /dualsense|wireless controller|playstation|sony/i.test(gamepad.id);
+    }
+
+    function refreshGamepadDevices() {
+      if (!("getGamepads" in navigator)) {
+        gamepadDevices = [];
+        return;
+      }
+
+      gamepadDevices = [...navigator.getGamepads()].filter((gamepad) =>
+        gamepad && gamepad.connected && gamepad.axes.length >= 4
+      );
+    }
+
+    function gamepadMarkup(gamepad) {
+      const ps5 = isPs5Gamepad(gamepad) ? '<span class="chip">PS5 detected</span>' : '<span class="chip">Gamepad</span>';
+      return `
+        <article class="controller">
+          <strong>${escapeHtml(gamepad.id || "Gamepad Controller")}</strong>
+          <div class="details">
+            ${ps5}
+            <span class="chip">Gamepad API</span>
+            <span class="chip">${gamepad.axes.length} axes</span>
+            <span class="chip">${gamepad.buttons.length} buttons</span>
+            <span class="chip">Index ${gamepad.index}</span>
+          </div>
+        </article>
+      `;
+    }
+
+    function clampAxis(value) {
+      return Math.max(-1, Math.min(1, value));
+    }
+
+    function normalizeByte(value) {
+      return clampAxis((value - 128) / 127);
+    }
+
+    function applyRadialDeadzone(x, y) {
+      const magnitude = Math.hypot(x, y);
+      if (magnitude < deadzone) {
+        return { x: 0, y: 0 };
+      }
+
+      const scaledMagnitude = Math.min(1, (magnitude - deadzone) / (1 - deadzone));
+      const scale = scaledMagnitude / magnitude;
+      return {
+        x: x * scale,
+        y: y * scale,
+      };
+    }
+
+    function updateStick(name, x, y, source) {
+      const stick = sticks[name];
+      const adjusted = applyRadialDeadzone(clampAxis(x), clampAxis(y));
+      stick.x = adjusted.x;
+      stick.y = adjusted.y;
+
+      const magnitude = Math.hypot(stick.x, stick.y);
+      if (magnitude > deadzone) {
+        const angle = Math.atan2(stick.y, stick.x);
+        const sector = Math.floor(((angle + Math.PI) / (Math.PI * 2)) * stick.maxBySector.length) % stick.maxBySector.length;
+        stick.maxBySector[sector] = Math.max(stick.maxBySector[sector], Math.min(1, magnitude));
+        latestInputSource = source;
+        lastMovementAt = performance.now();
+        captureDefectSample(name, stick);
+      }
+    }
+
+    function activeDefectStick() {
+      if (defectTest.phase === "left") {
+        return "left";
+      }
+      if (defectTest.phase === "right") {
+        return "right";
+      }
+      return null;
+    }
+
+    function emptyCoverage() {
+      return {
+        left: new Array(defectSectorCount).fill(false),
+        right: new Array(defectSectorCount).fill(false),
+      };
+    }
+
+    function emptyRotation() {
+      return {
+        left: { clockwise: 0, counterClockwise: 0 },
+        right: { clockwise: 0, counterClockwise: 0 },
+      };
+    }
+
+    function emptySpeedWarnings() {
+      return { left: [], right: [] };
+    }
+
+    function normalizeAngleDelta(delta) {
+      let normalized = delta;
+      while (normalized > Math.PI) {
+        normalized -= Math.PI * 2;
+      }
+      while (normalized < -Math.PI) {
+        normalized += Math.PI * 2;
+      }
+      return normalized;
+    }
+
+    function resetFaultMarkers() {
+      for (const stick of Object.values(sticks)) {
+        stick.faultSectors = [];
+        stick.faultPoints = [];
+      }
+    }
+
+    function requiredRadiansFor(name, direction) {
+      return requiredRadiansPerDirection + defectTest.speedPenalty[name][direction];
+    }
+
+    function registerSpeedWarning(name, direction, sample, radiansPerSecond) {
+      const now = performance.now();
+      defectTest.speedWarnings[name].push({
+        x: sample.x,
+        y: sample.y,
+        speed: radiansPerSecond,
+        direction,
+        time: now,
+      });
+      defectTest.speedPenalty[name][direction] = Math.min(
+        maxSpeedPenaltyRadians,
+        defectTest.speedPenalty[name][direction] + speedPenaltyRadians
+      );
+
+      if (now - defectTest.lastSpeedWarningAt > 850) {
+        defectTest.lastSpeedWarningAt = now;
+        defectTestTitle.textContent = "Slow down";
+        defectTestText.textContent = "Rotate slowly around the edge. Fast segments add more required rotation.";
+      }
+    }
+
+    function captureDefectSample(name, stick) {
+      if (name !== activeDefectStick()) {
+        return;
+      }
+
+      const magnitude = Math.hypot(stick.x, stick.y);
+      if (magnitude < 0.18) {
+        return;
+      }
+
+      const angle = Math.atan2(stick.y, stick.x);
+      const sector = Math.floor(((angle + Math.PI) / (Math.PI * 2)) * defectSectorCount) % defectSectorCount;
+      const samples = defectTest.samples[name];
+      const previous = samples[samples.length - 1];
+      const now = performance.now();
+
+      if (!previous || now - previous.time > 18 || Math.hypot(stick.x - previous.x, stick.y - previous.y) > 0.015) {
+        samples.push({ x: stick.x, y: stick.y, magnitude, angle, sector, time: now });
+        defectTest.covered[name][sector] = magnitude > 0.58;
+        if (previous && previous.magnitude > 0.58 && magnitude > 0.58) {
+          const delta = normalizeAngleDelta(angle - previous.angle);
+          const deltaTimeSeconds = Math.max(0.001, (now - previous.time) / 1000);
+          const angularSpeed = Math.abs(delta) / deltaTimeSeconds;
+          const direction = delta > 0 ? "clockwise" : "counterClockwise";
+
+          if (angularSpeed > maxDefectTestRadiansPerSecond && Math.abs(delta) > 0.08) {
+            registerSpeedWarning(name, direction, { x: stick.x, y: stick.y }, angularSpeed);
+          } else if (delta > 0) {
+            defectTest.rotation[name].clockwise += delta;
+          } else {
+            defectTest.rotation[name].counterClockwise += Math.abs(delta);
+          }
+        }
+      }
+
+      updateDefectProgress();
+      maybeAdvanceDefectTest();
+    }
+
+    function defectCoverage(name) {
+      const covered = defectTest.covered[name].filter(Boolean).length;
+      return covered / defectSectorCount;
+    }
+
+    function resetDefectTest() {
+      defectTest.phase = "idle";
+      defectTest.activeStick = null;
+      defectTest.startedAt = 0;
+      defectTest.samples = { left: [], right: [] };
+      defectTest.covered = emptyCoverage();
+      defectTest.rotation = emptyRotation();
+      defectTest.speedPenalty = emptyRotation();
+      defectTest.speedWarnings = emptySpeedWarnings();
+      defectTest.lastSpeedWarningAt = 0;
+      defectTest.results = null;
+      resetFaultMarkers();
+      startDefectTestButton.disabled = false;
+      nextDefectStepButton.disabled = true;
+      nextDefectStepButton.textContent = "Next Step";
+      cancelDefectTestButton.disabled = true;
+      defectTestTitle.textContent = "Defect test idle";
+      defectTestText.textContent = "Start the test, then rotate the left stick two circles each way around the edge.";
+      defectTestProgress.style.width = "0%";
+      defectTestResults.innerHTML = "";
+    }
+
+    function startDefectTest() {
+      defectTest.phase = "left";
+      defectTest.activeStick = "left";
+      defectTest.startedAt = performance.now();
+      defectTest.samples = { left: [], right: [] };
+      defectTest.covered = emptyCoverage();
+      defectTest.rotation = emptyRotation();
+      defectTest.speedPenalty = emptyRotation();
+      defectTest.speedWarnings = emptySpeedWarnings();
+      defectTest.lastSpeedWarningAt = 0;
+      defectTest.results = null;
+      resetFaultMarkers();
+      startDefectTestButton.disabled = true;
+      nextDefectStepButton.disabled = false;
+      nextDefectStepButton.textContent = "Test Right Stick";
+      cancelDefectTestButton.disabled = false;
+      defectTestResults.innerHTML = "";
+      defectTestTitle.textContent = "Testing left stick";
+      defectTestText.textContent = "Rotate the left stick two full circles clockwise, then two full circles counter-clockwise.";
+      defectTestProgress.style.width = "0%";
+    }
+
+    function updateDefectProgress() {
+      const name = activeDefectStick();
+      if (!name) {
+        return;
+      }
+
+      const rotation = defectTest.rotation[name];
+      const clockwiseRequired = requiredRadiansFor(name, "clockwise");
+      const counterRequired = requiredRadiansFor(name, "counterClockwise");
+      const clockwiseProgress = Math.min(1, rotation.clockwise / clockwiseRequired);
+      const counterProgress = Math.min(1, rotation.counterClockwise / counterRequired);
+      const coverageProgress = Math.min(1, defectCoverage(name) / 0.9);
+      const progress = Math.min(100, Math.round(((clockwiseProgress + counterProgress + coverageProgress) / 3) * 100));
+      const clockwiseTurns = (rotation.clockwise / (Math.PI * 2)).toFixed(1);
+      const counterTurns = (rotation.counterClockwise / (Math.PI * 2)).toFixed(1);
+      const clockwiseTarget = (clockwiseRequired / (Math.PI * 2)).toFixed(1);
+      const counterTarget = (counterRequired / (Math.PI * 2)).toFixed(1);
+      const speedWarningCount = defectTest.speedWarnings[name].length;
+      defectTestProgress.style.width = `${progress}%`;
+      defectTestTitle.textContent = `Testing ${name} stick`;
+      defectTestText.textContent = `Rotate slowly. Clockwise ${clockwiseTurns}/${clockwiseTarget}, counter-clockwise ${counterTurns}/${counterTarget}, coverage ${Math.round(defectCoverage(name) * 100)}%, speed warnings ${speedWarningCount}.`;
+    }
+
+    function maybeAdvanceDefectTest() {
+      const name = activeDefectStick();
+      if (!name) {
+        return;
+      }
+
+      const samples = defectTest.samples[name];
+      const elapsed = performance.now() - defectTest.startedAt;
+      const rotation = defectTest.rotation[name];
+      const hasEnoughRotation = rotation.clockwise >= requiredRadiansFor(name, "clockwise")
+        && rotation.counterClockwise >= requiredRadiansFor(name, "counterClockwise");
+      if (defectCoverage(name) < 0.9 || !hasEnoughRotation || samples.length < 180 || elapsed < 4000) {
+        return;
+      }
+
+      if (name === "left") {
+        defectTest.phase = "right";
+        defectTest.activeStick = "right";
+        defectTest.startedAt = performance.now();
+        defectTestProgress.style.width = "0%";
+        defectTestTitle.textContent = "Testing right stick";
+        defectTestText.textContent = "Good. Now rotate the right stick two full circles clockwise, then two full circles counter-clockwise.";
+        nextDefectStepButton.textContent = "Finish Test";
+        return;
+      }
+
+      finishDefectTest();
+    }
+
+    function forceNextDefectStep() {
+      if (defectTest.phase === "left") {
+        defectTest.phase = "right";
+        defectTest.activeStick = "right";
+        defectTest.startedAt = performance.now();
+        defectTestProgress.style.width = "0%";
+        defectTestTitle.textContent = "Testing right stick";
+        defectTestText.textContent = "Rotate the right stick two full circles clockwise, then two full circles counter-clockwise.";
+        nextDefectStepButton.textContent = "Finish Test";
+      } else if (defectTest.phase === "right") {
+        finishDefectTest();
+      }
+    }
+
+    function longestSectorGap(covered) {
+      const doubled = [...covered, ...covered];
+      let longest = 0;
+      let current = 0;
+      for (const value of doubled) {
+        if (value) {
+          current = 0;
+        } else {
+          current += 1;
+          longest = Math.max(longest, Math.min(current, covered.length));
+        }
+      }
+      return longest;
+    }
+
+    function analyzeStick(name) {
+      const samples = defectTest.samples[name];
+      const covered = defectTest.covered[name];
+      const issues = [];
+      const faultSectors = [];
+      const faultPoints = [];
+      const magnitudes = samples.map((sample) => sample.magnitude);
+      const averageMagnitude = magnitudes.length
+        ? magnitudes.reduce((total, value) => total + value, 0) / magnitudes.length
+        : 0;
+      const maxMagnitude = magnitudes.length ? Math.max(...magnitudes) : 0;
+      let jumps = 0;
+      let dropouts = 0;
+
+      for (let index = 1; index < samples.length; index += 1) {
+        const previous = samples[index - 1];
+        const current = samples[index];
+        const distance = Math.hypot(current.x - previous.x, current.y - previous.y);
+        const deltaTime = current.time - previous.time;
+        if (deltaTime < 140 && distance > 0.42 && previous.magnitude > 0.35 && current.magnitude > 0.35) {
+          jumps += 1;
+          faultPoints.push({ x: current.x, y: current.y });
+        }
+        if (deltaTime < 180 && previous.magnitude > 0.62 && current.magnitude < 0.26) {
+          dropouts += 1;
+          faultPoints.push({ x: previous.x, y: previous.y });
+        }
+      }
+
+      const coveragePercent = Math.round(defectCoverage(name) * 100);
+      const sectorMax = new Array(defectSectorCount).fill(0);
+      for (const sample of samples) {
+        sectorMax[sample.sector] = Math.max(sectorMax[sample.sector], sample.magnitude);
+      }
+      const missingSectors = covered.filter((value) => !value).length;
+      const longestGap = longestSectorGap(covered);
+      const rotation = defectTest.rotation[name];
+      const clockwiseTurns = rotation.clockwise / (Math.PI * 2);
+      const counterClockwiseTurns = rotation.counterClockwise / (Math.PI * 2);
+      const clockwiseTargetTurns = requiredRadiansFor(name, "clockwise") / (Math.PI * 2);
+      const counterClockwiseTargetTurns = requiredRadiansFor(name, "counterClockwise") / (Math.PI * 2);
+      const speedWarnings = defectTest.speedWarnings[name];
+
+      sectorMax.forEach((value, sector) => {
+        if (value < 0.75) {
+          faultSectors.push(sector);
+        }
+      });
+
+      if (samples.length < 180) {
+        issues.push("Not enough samples were captured.");
+      }
+      if (clockwiseTurns < clockwiseTargetTurns) {
+        issues.push(`Clockwise rotation was incomplete: ${clockwiseTurns.toFixed(1)}/${clockwiseTargetTurns.toFixed(1)} turns.`);
+      }
+      if (counterClockwiseTurns < counterClockwiseTargetTurns) {
+        issues.push(`Counter-clockwise rotation was incomplete: ${counterClockwiseTurns.toFixed(1)}/${counterClockwiseTargetTurns.toFixed(1)} turns.`);
+      }
+      if (coveragePercent < 90 || longestGap > 3) {
+        issues.push(`Coverage gaps detected: ${missingSectors} sectors missed.`);
+      }
+      if (maxMagnitude < 0.82) {
+        issues.push(`Outer range looks weak: max reach was ${Math.round(maxMagnitude * 100)}%.`);
+      }
+      if (averageMagnitude < 0.58) {
+        issues.push(`Average reach was low: ${Math.round(averageMagnitude * 100)}%.`);
+      }
+      if (jumps > 2) {
+        issues.push(`Possible input jumps: ${jumps} sudden moves found.`);
+      }
+      if (dropouts > 1) {
+        issues.push(`Possible skips/dropouts: ${dropouts} sudden signal drops found.`);
+      }
+
+      return {
+        name,
+        status: issues.length ? (issues.length > 2 ? "bad" : "warn") : "good",
+        issues,
+        coveragePercent,
+        maxMagnitude,
+        averageMagnitude,
+        jumps,
+        dropouts,
+        samples: samples.length,
+        clockwiseTurns,
+        counterClockwiseTurns,
+        clockwiseTargetTurns,
+        counterClockwiseTargetTurns,
+        speedWarnings,
+        faultSectors,
+        faultPoints,
+      };
+    }
+
+    function resultMarkup(result) {
+      const title = result.name === "left" ? "Left Stick" : "Right Stick";
+      const summary = result.status === "good"
+        ? "No obvious defects found."
+        : result.status === "warn"
+          ? "Possible issue found."
+          : "Likely defects found.";
+      const issueMarkup = result.issues.length
+        ? `<ul>${result.issues.map((issue) => `<li>${escapeHtml(issue)}</li>`).join("")}</ul>`
+        : "";
+      const speedMarkup = result.speedWarnings.length
+        ? `<article class="result-card speed"><strong>${title}: moved too fast</strong><ul><li>${result.speedWarnings.length} fast segment${result.speedWarnings.length === 1 ? "" : "s"} ignored and added extra required rotation.</li></ul></article>`
+        : "";
+
+      return `
+        <article class="result-card ${result.status}">
+          <strong>${title}: ${summary}</strong>
+          <div class="details">
+            <span class="chip">Coverage ${result.coveragePercent}%</span>
+            <span class="chip">CW ${result.clockwiseTurns.toFixed(1)}/${result.clockwiseTargetTurns.toFixed(1)}</span>
+            <span class="chip">CCW ${result.counterClockwiseTurns.toFixed(1)}/${result.counterClockwiseTargetTurns.toFixed(1)}</span>
+            <span class="chip">${result.speedWarnings.length} speed warnings</span>
+            <span class="chip">Max ${Math.round(result.maxMagnitude * 100)}%</span>
+            <span class="chip">Average ${Math.round(result.averageMagnitude * 100)}%</span>
+            <span class="chip">${result.samples} samples</span>
+          </div>
+          ${issueMarkup}
+        </article>
+        ${speedMarkup}
+      `;
+    }
+
+    function finishDefectTest() {
+      defectTest.phase = "done";
+      defectTest.activeStick = null;
+      defectTest.results = [analyzeStick("left"), analyzeStick("right")];
+      for (const result of defectTest.results) {
+        sticks[result.name].faultSectors = result.faultSectors;
+        sticks[result.name].faultPoints = [
+          ...result.faultPoints,
+          ...result.speedWarnings.map((warning) => ({ x: warning.x, y: warning.y, speedWarning: true })),
+        ];
+      }
+      startDefectTestButton.disabled = false;
+      nextDefectStepButton.disabled = true;
+      nextDefectStepButton.textContent = "Next Step";
+      cancelDefectTestButton.disabled = true;
+      defectTestProgress.style.width = "100%";
+      defectTestTitle.textContent = "Defect test complete";
+      defectTestText.textContent = "Results are below.";
+      defectTestResults.innerHTML = defectTest.results.map(resultMarkup).join("");
+
+      const issues = defectTest.results.flatMap((result) => result.issues.map((issue) =>
+        `${result.name === "left" ? "Left" : "Right"} stick: ${issue}`
+      ));
+      alert(issues.length ? `Potential controller issues found:\n\n${issues.join("\n")}` : "Defect test complete: no obvious stick issues found.");
+    }
+
+    function parseDualSenseInputReport(event) {
+      const bytes = new Uint8Array(event.data.buffer);
+      if (bytes.length < 4) {
+        return null;
+      }
+
+      const offset = event.reportId === 0x31 && bytes.length >= 5 ? 1 : 0;
+      if (bytes.length < offset + 4) {
+        return null;
+      }
+
+      return {
+        leftX: normalizeByte(bytes[offset]),
+        leftY: normalizeByte(bytes[offset + 1]),
+        rightX: normalizeByte(bytes[offset + 2]),
+        rightY: normalizeByte(bytes[offset + 3]),
+      };
+    }
+
+    function handleInputReport(event) {
+      const axes = parseDualSenseInputReport(event);
+      if (!axes) {
+        return;
+      }
+
+      latestHidAxes = axes;
+      updateStick("left", axes.leftX, axes.leftY, "WebHID");
+      updateStick("right", axes.rightX, axes.rightY, "WebHID");
+    }
+
+    async function openHidDevice(device) {
+      if (!device.opened) {
+        await device.open();
+      }
+      device.removeEventListener("inputreport", handleInputReport);
+      device.addEventListener("inputreport", handleInputReport);
+    }
+
+    async function openHidDevices() {
+      await Promise.all(hidDevices.filter(isPs5HidDevice).map(openHidDevice));
+      renderControllers();
+    }
+
+    function getActiveGamepad() {
+      if (!("getGamepads" in navigator)) {
+        return null;
+      }
+
+      return [...navigator.getGamepads()].find((gamepad) =>
+        gamepad &&
+        gamepad.connected &&
+        gamepad.axes.length >= 4 &&
+        /dualsense|wireless controller|playstation|sony/i.test(gamepad.id)
+      ) || null;
+    }
+
+    function readGamepadAxes() {
+      const gamepad = getActiveGamepad();
+      if (!gamepad) {
+        return;
+      }
+
+      updateStick("left", gamepad.axes[0], gamepad.axes[1], "Gamepad API");
+      updateStick("right", gamepad.axes[2], gamepad.axes[3], "Gamepad API");
+    }
+
+    function circularity(stick) {
+      const covered = stick.maxBySector.filter((value) => value > 0.72).length;
+      return Math.round((covered / stick.maxBySector.length) * 100);
+    }
+
+    function formatNumber(value) {
+      return Math.abs(value) < 0.005 ? "0.00" : value.toFixed(2);
+    }
+
+    function renderMetrics(element, stick) {
+      const magnitude = Math.min(1, Math.hypot(stick.x, stick.y));
+      const angle = Math.round((Math.atan2(stick.y, stick.x) * 180) / Math.PI);
+      element.innerHTML = `
+        <div class="metric"><span>X</span><strong>${formatNumber(stick.x)}</strong></div>
+        <div class="metric"><span>Y</span><strong>${formatNumber(stick.y)}</strong></div>
+        <div class="metric"><span>Magnitude</span><strong>${Math.round(magnitude * 100)}%</strong></div>
+        <div class="metric"><span>Angle</span><strong>${angle} deg</strong></div>
+        <div class="metric"><span>Circularity</span><strong>${circularity(stick)}%</strong></div>
+        <div class="metric"><span>Coverage</span><strong>${stick.maxBySector.filter((value) => value > 0).length}/36</strong></div>
+      `;
+    }
+
+    function drawStick(canvas, stick, color) {
+      const context = canvas.getContext("2d");
+      const size = canvas.width;
+      const center = size / 2;
+      const radius = size * 0.38;
+
+      context.clearRect(0, 0, size, size);
+      context.fillStyle = "#11181e";
+      context.fillRect(0, 0, size, size);
+
+      context.strokeStyle = "rgba(255, 255, 255, 0.14)";
+      context.lineWidth = 2;
+      for (const scale of [0.25, 0.5, 0.75, 1]) {
+        context.beginPath();
+        context.arc(center, center, radius * scale, 0, Math.PI * 2);
+        context.stroke();
+      }
+
+      context.beginPath();
+      context.moveTo(center - radius, center);
+      context.lineTo(center + radius, center);
+      context.moveTo(center, center - radius);
+      context.lineTo(center, center + radius);
+      context.stroke();
+
+      if (stick.faultSectors.length) {
+        context.strokeStyle = "rgba(240, 95, 87, 0.95)";
+        context.lineWidth = 9;
+        context.lineCap = "round";
+        for (const sector of stick.faultSectors) {
+          const start = -Math.PI + (sector / defectSectorCount) * Math.PI * 2;
+          const end = -Math.PI + ((sector + 1) / defectSectorCount) * Math.PI * 2;
+          context.beginPath();
+          context.arc(center, center, radius + 7, start, end);
+          context.stroke();
+        }
+        context.lineCap = "butt";
+      }
+
+      if (stick.faultPoints.length) {
+        for (const point of stick.faultPoints) {
+          context.fillStyle = point.speedWarning ? "rgba(245, 183, 82, 0.95)" : "rgba(240, 95, 87, 0.92)";
+          context.beginPath();
+          context.arc(center + point.x * radius, center + point.y * radius, 7, 0, Math.PI * 2);
+          context.fill();
+        }
+      }
+
+      const x = center + stick.x * radius;
+      const y = center + stick.y * radius;
+      context.fillStyle = color.replace("ALPHA", "0.95");
+      context.beginPath();
+      context.arc(x, y, 10, 0, Math.PI * 2);
+      context.fill();
+
+      context.strokeStyle = "rgba(255, 255, 255, 0.72)";
+      context.lineWidth = 2;
+      context.beginPath();
+      context.arc(x, y, 14, 0, Math.PI * 2);
+      context.stroke();
+    }
+
+    function resetMotionStats() {
+      for (const stick of Object.values(sticks)) {
+        stick.x = 0;
+        stick.y = 0;
+        stick.maxBySector.fill(0);
+      }
+    }
+
+    function resetLiveInput() {
+      latestInputSource = "";
+      latestHidAxes = null;
+      lastMovementAt = 0;
+      resetMotionStats();
+    }
+
+    function renderJoystickTester() {
+      readGamepadAxes();
+      const hasRecentMovement = performance.now() - lastMovementAt < 1500;
+      inputDot.classList.toggle("connected", hasRecentMovement);
+      inputStatusText.textContent = hasRecentMovement
+        ? `Reading joystick motion via ${latestInputSource}`
+        : latestHidAxes
+          ? "Move either stick to update the live diagram"
+          : "Connect the controller, then move either stick";
+
+      drawStick(leftStickCanvas, sticks.left, "rgba(64, 188, 255, ALPHA)");
+      drawStick(rightStickCanvas, sticks.right, "rgba(113, 221, 143, ALPHA)");
+      renderMetrics(leftStickMetrics, sticks.left);
+      renderMetrics(rightStickMetrics, sticks.right);
+      requestAnimationFrame(renderJoystickTester);
+    }
+
+    function renderControllers() {
+      refreshGamepadDevices();
+      const ps5Count = hidDevices.filter(isPs5HidDevice).length
+        + gamepadDevices.filter(isPs5Gamepad).length;
+      const totalCount = hidDevices.length + gamepadDevices.length;
+      const hasHidDevice = hidDevices.length > 0;
+
+      statusDot.classList.toggle("connected", ps5Count > 0);
+      if (ps5Count > 0) {
+        statusText.textContent = `${ps5Count} PS5 controller source${ps5Count === 1 ? "" : "s"} connected`;
+      } else if (totalCount > 0) {
+        statusText.textContent = `${totalCount} controller source${totalCount === 1 ? "" : "s"} visible, but no PS5 DualSense confirmed`;
+      } else {
+        statusText.textContent = "No controller connected";
+      }
+
+      const markup = [
+        ...hidDevices.map(hidDeviceMarkup),
+        ...gamepadDevices.map(gamepadMarkup),
+      ].join("");
+
+      controllersEl.innerHTML = markup || "<p>Waiting for a controller...</p>";
+      disconnectButton.disabled = !hasHidDevice;
+
+      if (totalCount > 0 && !autoCollapsedConnection) {
+        connectionMenuOpen = false;
+        autoCollapsedConnection = true;
+      } else if (totalCount === 0) {
+        connectionMenuOpen = true;
+        autoCollapsedConnection = false;
+      }
+
+      connectionBody.hidden = !connectionMenuOpen;
+      connectionMenuButton.textContent = connectionMenuOpen ? "Hide" : "Connection";
+    }
+
+    async function refreshHidDevices() {
+      if (!("hid" in navigator)) {
+        connectHidButton.disabled = true;
+        connectHidButton.textContent = "WebHID needs Chrome or Edge";
+        renderControllers();
+        return;
+      }
+
+      hidDevices = await navigator.hid.getDevices();
+      await openHidDevices();
+      renderControllers();
+    }
+
+    async function connectHidDevice() {
+      if (!("hid" in navigator)) {
+        return;
+      }
+
+      try {
+        const selectedDevices = await navigator.hid.requestDevice({
+          filters: [{ vendorId: sonyVendorId }],
+        });
+        hidDevices = [...hidDevices, ...selectedDevices].filter(
+          (device, index, devices) =>
+            devices.findIndex((candidate) =>
+              candidate.vendorId === device.vendorId &&
+              candidate.productId === device.productId &&
+              candidate.productName === device.productName
+            ) === index
+        );
+        await openHidDevices();
+        renderControllers();
+      } catch (error) {
+        statusText.textContent = "Controller connection was cancelled";
+      }
+    }
+
+    async function disconnectHidDevices() {
+      await Promise.all(hidDevices.map(async (device) => {
+        device.removeEventListener("inputreport", handleInputReport);
+        if (device.opened) {
+          await device.close();
+        }
+        if ("forget" in device) {
+          await device.forget();
+        }
+      }));
+      hidDevices = [];
+      resetLiveInput();
+      resetDefectTest();
+      connectionMenuOpen = true;
+      autoCollapsedConnection = true;
+      renderControllers();
+    }
+
+    connectionMenuButton.addEventListener("click", () => {
+      connectionMenuOpen = !connectionMenuOpen;
+      renderControllers();
+    });
+    connectHidButton.addEventListener("click", connectHidDevice);
+    disconnectButton.addEventListener("click", disconnectHidDevices);
+    startDefectTestButton.addEventListener("click", startDefectTest);
+    nextDefectStepButton.addEventListener("click", forceNextDefectStep);
+    cancelDefectTestButton.addEventListener("click", resetDefectTest);
+    if ("hid" in navigator) {
+      navigator.hid.addEventListener("connect", refreshHidDevices);
+      navigator.hid.addEventListener("disconnect", refreshHidDevices);
+    }
+    window.addEventListener("gamepadconnected", renderControllers);
+    window.addEventListener("gamepaddisconnected", renderControllers);
+
+    refreshHidDevices();
+    renderControllers();
+    renderJoystickTester();
+    setInterval(renderControllers, 1000);
+  </script>
+</body>
+</html>
